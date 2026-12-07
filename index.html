@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushroom · 摄影作品集</title>
+<meta name="description" content="Mushroom 的个人摄影作品集，收录街道、自然、人物与日常影像。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mushroom · 摄影作品集">
+<meta property="og:description" content="Mushroom 的个人摄影作品集，收录街道、自然、人物与日常影像。">
+<meta property="og:locale" content="zh_CN">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f3;color:#191714;font:15px NomNaTong,serif}
+main{max-width:1440px;margin:auto;padding:0 clamp(16px,4vw,64px) 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 16px}
+h1{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:500;margin:0}
+.logo{width:76px;height:76px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.action{padding:8px 0;border-bottom:1px solid currentColor}
+.grid{display:flex;gap:clamp(10px,2vw,28px);align-items:flex-start}
+.column{display:grid;gap:clamp(10px,2vw,28px);flex:1;min-width:0}#more{display:block;margin:28px auto 0}#more[hidden]{display:none}
+.card{text-align:left;width:100%}
+.frame{display:block;overflow:hidden}
+.photo{display:block;width:100%;height:auto;transition:transform .25s}
+.card:hover .photo,.card:focus-visible .photo{transform:scale(1.025)}
+
+
+
+
+h2{font-size:20px;font-weight:500;margin:0}
+
+.eye{position:fixed;inset:0 auto auto 0;width:40px;height:40px;mix-blend-mode:difference;pointer-events:none;z-index:5}
+.eye[hidden]{display:none}html.tracking,html.tracking *{cursor:none!important}
+
+@media(prefers-reduced-motion:reduce){.photo{transition:none}.card:hover .photo,.card:focus-visible .photo{transform:none}}
+
+[hidden]{display:none!important}.back{color:inherit;text-decoration:none}.carousel{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:14px}.slide{min-width:0;min-height:55vh;display:grid;place-items:center;touch-action:pan-y;user-select:none}.slide .photo{width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 105px);-webkit-user-drag:none}.arrow{font-size:34px;min-height:48px}.arrow:disabled{opacity:.24;cursor:default}
+@media(max-width:600px){.carousel{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.slide{min-height:65vh}}
+
+@font-face{font-family:NomNaTong;src:url(assets/nom-na-tong.ttf) format("truetype");font-display:swap}
+#theme header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+#theme-title{justify-self:center;text-align:center;font:400 clamp(36px,calc(2.2vw + 22px),45px)/1.3 NomNaTong,serif;display:block}
+#position{justify-self:end;white-space:nowrap}
+.back{justify-self:start;white-space:nowrap;border-bottom:0;display:inline-flex;align-items:center;gap:clamp(12px,1.7vw,24px)}.slide{overflow:hidden}.slide .photo{grid-area:1/1}
+@media(max-width:600px){#theme header{grid-template-columns:1fr auto;gap:10px}#theme-title{grid-column:1/-1;grid-row:2}}
+
+:root{--bar-height:calc(clamp(64px,8vw,92px) - 10px)}
+.site-bar{position:fixed;inset:0 0 auto;height:var(--bar-height);z-index:4;padding:0;background:rgb(255 255 255 / 60%);display:block}
+.site-bar nav{height:100%;max-width:1440px;margin:auto;padding:0 clamp(16px,4vw,64px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
+.site-bar a{color:inherit;text-decoration:none}
+.site-home{justify-self:start;display:flex;align-items:center}
+.site-home .logo{width:calc(var(--bar-height) - 6px);height:calc(var(--bar-height) - 6px)}
+.site-about{justify-self:center;white-space:nowrap}
+.site-gallery{justify-self:end}
+#gallery-page{max-width:none;padding-inline:0}#gallery-page #gallery{max-width:1440px;margin-inline:auto;padding-inline:clamp(16px,4vw,64px)}.home-opening{height:100vh;height:100svh;background:url("assets/sky.webp") center / cover no-repeat;mask-image:linear-gradient(to bottom,#000 92%,transparent 100%)}
+#about{height:100vh;height:100svh;display:grid;place-items:center;padding-top:var(--bar-height)}
+#about-title{font-size:clamp(30px,5vw,60px);font-weight:400}
+#gallery .frame,#theme .slide .photo{border-radius:3px}
+#gallery{scroll-margin-top:calc(var(--bar-height) + 12px)}
+#theme{padding-top:var(--bar-height)}
+#theme .slide .photo{max-height:calc(100dvh - var(--bar-height) - 105px)}
+@font-face{font-family:Mieszkanie;src:url(assets/mieszkanie.otf) format("opentype");font-display:swap}
+.site-about,.site-gallery{font-size:calc(1em + 7px);line-height:1} #theme-title{font-family:Mieszkanie,NomNaTong,serif}
+.about-identity{display:grid;justify-items:center;text-align:center}.about-identity img{display:block;width:200px;height:auto;max-width:100%}body{background:#dce8e9 url("assets/paper.webp") center / cover no-repeat fixed}.about-identity{width:min(200px,100%);gap:12px;text-align:left;transform:translateY(36px)}
+.about-copy{display:grid;grid-template-columns:36px minmax(0,1fr);width:100%;align-items:start}
+#about-title{writing-mode:vertical-rl;text-orientation:sideways;font-size:24px;line-height:1;white-space:nowrap;margin:0}
+.about-bio{font-size:16px;line-height:1.5;min-width:0}
+.about-bio p{margin:0}
+.about-bio p+p{margin-top:12px}
+.about-longest{white-space:nowrap}#about-title{transform:translateY(12px)}.about-bio{transform:translate(10px,12px)}.about-bio{position:relative}
+.about-identity .about-portrait{position:absolute;transform:translate(-33px,33px) scale(.75);width:208px;height:208px;top:-188px;right:-102px;overflow:hidden;mask-image:radial-gradient(circle closest-side,#000 95%,transparent 100%)}
+.about-identity .about-portrait img{position:absolute;width:171%;max-width:none;height:auto;left:-31%;top:-12%}
+@media(max-width:470px){.about-identity .about-portrait{width:172px;height:172px;top:-152px;right:-70px}}.home-opening{display:grid;place-items:center}.home-lace{display:block;width:100%;height:auto;pointer-events:none}.home-opening>.home-lace,.home-opening>.home-title{grid-area:1/1} .home-title{display:block;width:66.528%;aspect-ratio:1683/122;position:relative;pointer-events:none}
+.home-title span{position:absolute;inset-block:0;pointer-events:auto;background-image:var(--title-art);background-repeat:no-repeat;transition:scale 220ms ease-out}
+@media(hover:hover){.home-title span:hover{scale:1.12;transition-duration:120ms}}
+@media(prefers-reduced-motion:reduce){.home-title span{transition:none}}html{scroll-behavior:smooth}
+.back-to-top{position:fixed;right:clamp(14px,3vw,36px);bottom:max(16px,env(safe-area-inset-bottom));z-index:4;display:grid;place-items:center;width:44px;height:44px;border:1px solid rgb(25 23 20 / 25%);border-radius:50%;background:rgb(255 255 255 / 65%);color:inherit;text-decoration:none;font-size:24px;line-height:1}
+.back-to-top:hover{background:rgb(255 255 255 / 85%)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}.site-home .logo,.site-about,.site-gallery{transition:transform 180ms ease}
+.site-home:is(:hover,:focus-visible) .logo,.site-about:is(:hover,:focus-visible),.site-gallery:is(:hover,:focus-visible){scale:1.13}
+.site-home .logo,.site-about,.site-gallery{transition-property:scale}
+@media(prefers-reduced-motion:reduce){.site-home .logo,.site-about,.site-gallery{transition:none}}.home-title span:nth-child(1){margin-left:-18.5px}.home-title span:nth-child(2){margin-left:-16.5px}.home-title span:nth-child(3){margin-left:-14.5px}.home-title span:nth-child(4){margin-left:-12.5px}.home-title span:nth-child(5){margin-left:-10.5px}.home-title span:nth-child(6){margin-left:-8.5px}.home-title span:nth-child(7){margin-left:-6.5px}.home-title span:nth-child(8){margin-left:-4.5px}.home-title span:nth-child(9){margin-left:-2.5px}.home-title span:nth-child(10){margin-left:-0.5px}.home-title span:nth-child(11){margin-left:6.5px}.home-title span:nth-child(12){margin-left:8.5px}.home-title span:nth-child(13){margin-left:10.5px}.home-title span:nth-child(14){margin-left:12.5px}.home-title span:nth-child(15){margin-left:14.5px}.home-title span:nth-child(16){margin-left:16.5px}.home-title span:nth-child(17){margin-left:18.5px}@media(max-width:600px){.home-opening{background-image:url("assets/sky-mobile.webp")}}</style>
+<header class="site-bar"><nav aria-label="主导航">
+<a class="site-home" href="?"><img class="logo" alt="Mushroom" src="assets/logo.png"></a>
+<a class="site-about" href="?#about">about me</a>
+<a class="site-gallery" href="?#gallery">gallery</a>
+</nav></header>
+<a class="back-to-top" href="?" aria-label="返回首页顶部" title="返回首页顶部"><span aria-hidden="true">&#8593;</span></a><main id="gallery-page"><div class="home-opening"><img class="home-lace" alt="" src="assets/lace.webp"><div class="home-title" role="img" aria-label="Mushroom&#8217;s Gallery" style="--title-art:url('assets/title.png')"><span style="left:0.00000000%;width:7.30837790%;background-size:1368.29268293% 100%;background-position:0.00000000% center"></span><span style="left:7.78371955%;width:5.34759358%;background-size:1870.00000000% 100%;background-position:8.22347772% center"></span><span style="left:13.48781937%;width:4.99108734%;background-size:2003.57142857% 100%;background-position:14.19637273% center"></span><span style="left:18.89483066%;width:5.46642900%;background-size:1829.34782609% 100%;background-position:19.98742929% center"></span><span style="left:24.95543672%;width:5.22875817%;background-size:1912.50000000% 100%;background-position:26.33228840% center"></span><span style="left:30.36244801%;width:5.94177065%;background-size:1683.00000000% 100%;background-position:32.28048010% center"></span><span style="left:36.60130719%;width:5.94177065%;background-size:1683.00000000% 100%;background-position:38.91345546% center"></span><span style="left:42.89958408%;width:7.30837790%;background-size:1368.29268293% 100%;background-position:46.28205128% center"></span><span style="left:50.80213904%;width:2.07961973%;background-size:4808.57142857% 100%;background-position:51.88106796% center"></span><span style="left:53.65418895%;width:4.99108734%;background-size:2003.57142857% 100%;background-position:56.47279550% center"></span><span style="left:60.60606061%;width:5.76351753%;background-size:1735.05154639% 100%;background-position:64.31273644% center"></span><span style="left:66.66666667%;width:6.35769459%;background-size:1572.89719626% 100%;background-position:71.19289340% center"></span><span style="left:73.38086750%;width:4.69399881%;background-size:2130.37974684% 100%;background-position:76.99501247% center"></span><span style="left:78.37195484%;width:4.69399881%;background-size:2130.37974684% 100%;background-position:82.23192020% center"></span><span style="left:83.36304219%;width:4.69399881%;background-size:2130.37974684% 100%;background-position:87.46882793% center"></span><span style="left:88.41354724%;width:5.16934046%;background-size:1934.48275862% 100%;background-position:93.23308271% center"></span><span style="left:93.70172311%;width:6.23885918%;background-size:1602.85714286% 100%;background-position:99.93662864% center"></span></div></div><section id="about" aria-labelledby="about-title"><div class="about-identity"><div class="about-copy"><h2 id="about-title">About me</h2><div class="about-bio"><span class="about-portrait"><img width="3433" height="2289" alt="麻菇拿着相机的自拍" data-near-src="assets/portrait.webp"></span><p>麻菇<br>2004 年生<br><span class="about-longest">摄影、手作爱好者</span></p><p>联系我：<br>Tara：993523</p></div></div><img width="200" height="200" alt="Mushroom" data-near-src="assets/about-logo.svg"></div></section><div class="grid" id="gallery"></div><button class="action" id="more">加载更多</button></main>
+<main id="theme" hidden>
+<header><a class="action back" href="?"><span class="back-label"><span aria-hidden="true">&lt;</span> 返回</span></a><h1 id="theme-title"></h1><output id="position" aria-live="polite"></output></header>
+<section class="carousel" aria-label="主题照片">
+<button type="button" class="arrow previous" aria-label="上一张">‹</button>
+<div class="slide"></div>
+<button type="button" class="arrow next" aria-label="下一张">›</button>
+</section>
+</main>
+<img hidden class="eye" alt="" aria-hidden="true">
+<script src="assets/catalog.js" defer></script>
+<script src="assets/app.js" defer></script>
+</html>
