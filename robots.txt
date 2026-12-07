@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://magu-five.vercel.app/sitemap.xml
