@@ -48,6 +48,19 @@ function openGroup(group, cover) {
   url.search = new URLSearchParams({theme: group.name, photo: String(group.photos.indexOf(cover))});
   location.assign(url.href);
 }
+const reveal = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    const image = target.querySelector('img');
+    if (image.complete && image.naturalWidth) target.classList.add('is-revealed');
+    else {
+      image.addEventListener('load', () => target.classList.add('is-revealed'), {once:true});
+      image.addEventListener('error', () => target.classList.add('is-revealed'), {once:true});
+    }
+    reveal.unobserve(target);
+  }
+}, {threshold:.12});
+
 function card({group, photo}) {
   const button = Object.assign(document.createElement('button'), {className:'card', type:'button'});
   const frame = Object.assign(document.createElement('span'), {className:'frame'});
@@ -55,6 +68,7 @@ function card({group, photo}) {
   button.setAttribute('aria-label', group.name);
   button.append(frame);
   button.onclick = () => openGroup(group, photo);
+  reveal.observe(button);
   return button;
 }
 function append(items) {
@@ -74,6 +88,7 @@ function layout() {
     column.style.flexGrow = fraction;
     return column;
   });
+  gallery.querySelectorAll(".card").forEach(card => { reveal.unobserve(card); nearby.unobserve(card.querySelector("img")); });
   gallery.replaceChildren(...columns);
   append(shown);
 }
@@ -169,87 +184,86 @@ function showTheme(group, initial) {
       history.back();
     }
   };
-  const slide = document.querySelector('.slide');
-  const previous = document.querySelector('.previous');
-  const next = document.querySelector('.next');
   const first = Number.isInteger(initial) && initial >= 0 && initial < group.photos.length ? initial : 0;
   const saved = history.state?.photoOrder;
   const valid = Array.isArray(saved) && saved.length === group.photos.length && saved[0] === first &&
     new Set(saved).size === saved.length && saved.every(i => Number.isInteger(i) && i >= 0 && i < saved.length);
   const order = valid ? saved : [first, ...shuffle(group.photos.map((_, i) => i).filter(i => i !== first))];
   if (!valid) history.replaceState({...history.state, photoOrder: order}, '');
-  let index = 0;
-  let start = null;
-  let moving = false;
-  function frame(position) {
-    const img = picture(group.photos[order[position]], true);
-    img.alt = group.name + ' · 第 ' + (position+1) + ' 张';
-    img.draggable = false;
-    return img;
+  const stack = document.querySelector('.theme-stack');
+  stack.id = 'theme-first';
+  const toTop = document.querySelector('.back-to-top');
+  toTop.setAttribute('href','#theme-first');
+  toTop.setAttribute('aria-label','回到本主题第一张');
+  toTop.title = '回到本主题第一张';
+  toTop.onclick = event => {
+    event.preventDefault();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0,behavior:reduce ? 'instant' : 'smooth'});
+  };
+  document.documentElement.classList.add('theme-snap');
+  const themeHeader = document.querySelector('#theme>header');
+  const siteBar = document.querySelector('.site-bar');
+  function measurePin() {
+    const pin = Math.ceil(siteBar.getBoundingClientRect().height + themeHeader.getBoundingClientRect().height) + 24;
+    document.documentElement.style.setProperty('--theme-pin', pin + 'px');
   }
-  const neighbors = new Map();
-  function updatePosition() {
-    for (const position of [index-1,index+1]) {
-      if (position < 0 || position >= order.length || neighbors.has(position)) continue;
-      const preload = new Image();
-      preload.fetchPriority = 'low';
-      preload.src = group.photos[order[position]].src;
-      neighbors.set(position,preload);
+  measurePin();
+  const position = document.querySelector('#position');
+  const cards = order.map((id, index) => {
+    const marker = Object.assign(document.createElement('div'), {className:'stack-marker'});
+    const card = Object.assign(document.createElement('figure'), {className:'stack-card'});
+    card.style.zIndex = index+1;
+    const photo = group.photos[id];
+    const img = new Image(photo.w, photo.h);
+    img.className = 'photo';
+    img.alt = group.name + ' · 第 ' + (index+1) + ' 张';
+    img.loading = index < 2 ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    img.fetchPriority = index === 0 ? 'high' : 'auto';
+    img.src = photo.src;
+    card.append(img);
+    return {marker, card};
+  });
+  stack.replaceChildren(...cards.flatMap(({marker,card}) => [marker,card]));
+  let pending = false;
+  let active = -1;
+  function updateStack() {
+    pending = false;
+    const pin = parseFloat(getComputedStyle(cards[0].card).top) || 0;
+    const travel = Math.min(cards[0].card.offsetHeight * .8, innerHeight - pin);
+    const markerTops = cards.map(({marker}) => marker.getBoundingClientRect().top);
+    const progress = 1 + markerTops.slice(1).reduce((sum, top) =>
+      sum + Math.max(0, Math.min(1, (pin + travel - top) / Math.max(1, travel))), 0);
+    cards.forEach(({card}, index) => {
+      const depth = Math.max(0, progress - index - 1);
+      const shownDepth = Math.min(3, depth);
+      card.style.setProperty('--depth-scale', 1 - .06 * shownDepth);
+      card.style.setProperty('--brightness', 1 - .15 * shownDepth);
+      card.style.setProperty('--rise', (-9 * shownDepth) + 'px');
+      card.toggleAttribute('data-deep', depth > 3);
+    });
+    const current = markerTops.filter(top => top <= pin + 2).length;
+    const next = Math.max(0, current - 1);
+    if (next !== active) {
+      active = next;
+      position.textContent = (active+1) + ' / ' + cards.length;
     }
-    previous.disabled = index === 0;
-    next.disabled = index === group.photos.length-1;
-    document.querySelector('#position').textContent = (index+1) + ' / ' + group.photos.length;
   }
-  async function step(delta) {
-    const target = index + delta;
-    if (moving || target < 0 || target >= group.photos.length) return;
-    moving = true;
-    try {
-      const current = slide.firstElementChild;
-      const incoming = frame(target);
-      await incoming.decode().catch(() => {});
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const distance = slide.clientWidth;
-        const offset = pixels => 'translateX(' + pixels + 'px)';
-        const timing = {duration: 420, easing: 'cubic-bezier(.25,.7,.25,1)', fill:'both'};
-        slide.append(incoming);
-        const leave = current.animate([{transform:offset(0)}, {transform:offset(-delta*distance)}], timing);
-        const enter = incoming.animate([{transform:offset(delta*distance)}, {transform:offset(0)}], timing);
-        await Promise.allSettled([leave.finished, enter.finished]);
-        leave.cancel();
-        enter.cancel();
-      }
-      slide.replaceChildren(incoming);
-      index = target;
-      updatePosition();
-    } finally {
-      moving = false;
-    }
+  function scheduleStack() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(updateStack);
   }
-  previous.onclick = () => step(-1);
-  next.onclick = () => step(1);
-  document.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      step(event.key === 'ArrowLeft' ? -1 : 1);
-    }
+  addEventListener('scroll', scheduleStack, {passive:true});
+  const sizing = new ResizeObserver(() => {
+    measurePin();
+    scheduleStack();
   });
-  slide.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    start = {id:event.pointerId, x:event.clientX, y:event.clientY};
-    slide.setPointerCapture(event.pointerId);
-  });
-  slide.addEventListener('pointerup', event => {
-    if (!start || start.id !== event.pointerId) return;
-    const x = event.clientX-start.x;
-    const y = event.clientY-start.y;
-    start = null;
-    if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y)*1.3) step(x < 0 ? 1 : -1);
-  });
-  slide.addEventListener('pointercancel', () => { start = null; });
-  slide.replaceChildren(frame(index));
-  updatePosition();
+  sizing.observe(themeHeader);
+  sizing.observe(siteBar);
+  addEventListener('resize', scheduleStack);
+  updateStack();
 }
 const query = new URLSearchParams(location.search);
 const theme = groups.find(group => group.name === query.get('theme'));
@@ -273,6 +287,20 @@ if (theme) {
   showTheme(theme, Number(query.get('photo')));
 } else {
   document.querySelectorAll('#about [data-near-src]').forEach(image => nearby.observe(image));
+  const identity = document.querySelector('.about-identity');
+  const aboutItems = [identity.querySelector('#about-title'), identity.querySelector('.about-portrait'),
+    ...identity.querySelectorAll('.about-line'), identity.querySelector(':scope > img')];
+  aboutItems.forEach((item, index) => {
+    item.setAttribute('data-reveal-step','');
+    item.style.setProperty('--reveal-step', index);
+  });
+  identity.classList.add('about-sequence');
+  const revealAbout = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    identity.classList.add('is-revealed');
+    revealAbout.disconnect();
+  }, {threshold:.25});
+  revealAbout.observe(identity);
   reset();
   if (location.hash === '#gallery') gallerySection.scrollIntoView({behavior:'instant'});
   if (location.hash === '#about') document.querySelector('#about').scrollIntoView({behavior:'instant'});
