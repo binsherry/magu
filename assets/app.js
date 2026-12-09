@@ -1,4 +1,5 @@
-const gallery = document.querySelector('#gallery');
+const gallerySection = document.querySelector('#gallery');
+const gallery = document.querySelector('#gallery-grid');
 const compact = matchMedia('(max-width:760px)');
 const eye = document.querySelector('.eye');
 const more = document.querySelector('#more');
@@ -273,7 +274,7 @@ if (theme) {
 } else {
   document.querySelectorAll('#about [data-near-src]').forEach(image => nearby.observe(image));
   reset();
-  if (location.hash === '#gallery') gallery.scrollIntoView({behavior:'instant'});
+  if (location.hash === '#gallery') gallerySection.scrollIntoView({behavior:'instant'});
   if (location.hash === '#about') document.querySelector('#about').scrollIntoView({behavior:'instant'});
   const observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting) && !more.hidden) {
